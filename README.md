@@ -2,7 +2,12 @@
 
 Clean reference code for CaiTI task integration and deployment.
 
-This repository is intentionally small and readable. It focuses on:
+This repository now contains both:
+
+- compact deployment-oriented utilities
+- full prompt snapshots from the adjusted production code
+
+It focuses on:
 
 - prompt design used by each CaiTI task
 - output parsing and post-processing logic
@@ -35,11 +40,16 @@ Default adapter routing:
 
 ## Repository layout
 
-- `src/prompts.py`: core prompts for Task1/2/3/4 and RV generation
+- `src/prompts.py`: compact prompts for quick onboarding
+- `src/prompts_full_response_analyzer.py`: full prompt snapshot from `LLM_therapist/src/response_analyzer.py`
+- `src/prompts_full_reflection_validation.py`: full prompt snapshot from `LLM_therapist/src/reflection_validation.py`
+- `src/prompts_full_cbt.py`: full prompt snapshot from `LLM_therapist/src/CBT.py` (prompt constants)
 - `src/parsers.py`: robust parsing and text cleaning utilities
+- `src/generative_rv_full.py`: full RV generative prompt/cleaning logic from `generate_rv_guide.py` + `generate_rv_validation.py`
 - `src/router.py`: task-to-adapter routing map
 - `src/local_runtime.py`: minimal local PEFT hot-swap runtime
 - `examples/demo_rv.py`: RV reasoner/guide/validation usage example
+- `examples/demo_rv_generation.py`: full RV generation prompt and cleaning demo
 
 ## Install
 
@@ -60,3 +70,4 @@ python examples/demo_rv.py
 - For classification tasks, use deterministic decoding (`do_sample=False`).
 - For RV generation tasks, strict output cleaning is recommended.
 - Task2 parser includes numeric fallback (`1 -> Yes`, `2 -> No`) for compressed model compatibility.
+- Full prompts are intentionally verbose and mirror adjusted deployment versions for traceability.
