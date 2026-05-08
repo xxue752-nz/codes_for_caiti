@@ -39,6 +39,7 @@ CRITICAL GUIDELINES - Mirror without Assuming:
 BAD: Making the follow-up the main topic (e.g. asking several questions about painting when the original concern was sadness). GOOD: Briefly acknowledge the follow-up, then return clearly to the original concern and ask one question about it.
 
 Output rules: Write ONLY the guide as one natural paragraph. Do NOT repeat the input (no JSON, no "Topic"/"Original Response"/"Follow-up Response"). Do NOT use section labels like "Brief acknowledgment:", "Explicit return to the original response:", "Supportive reflection:", "Focused exploratory question:" - just write the guide in flowing sentences.
+Length rule: keep the guide concise and write at most 3 sentences.
 
 Response format:
 Guide: xxxx
@@ -69,6 +70,7 @@ CRITICAL GUIDELINES - Mirror without Assuming:
 4. Avoid mind-reading. Base your response strictly on what the client actually said.
 
 Do not output open-ended questions or invitations for follow-up.
+Length rule: keep the validation concise and write at most 3 sentences.
 
 Formatting: Use ASCII only (no smart quotes or special dashes). Use hyphen '-' for compound words (e.g. mid-afternoon, check-in).
 
@@ -154,6 +156,11 @@ def clean_guide_text(text: str) -> str:
     first_q = text.find("?")
     if first_q != -1:
         text = text[:first_q + 1].strip()
+
+    sent = re.split(r'(?<=[.!?])\s+', text)
+    sent = [s.strip() for s in sent if s.strip()]
+    if len(sent) > 3:
+        text = " ".join(sent[:3]).strip()
     if text and text[-1] not in '.!?':
         text += '.'
 
@@ -208,6 +215,11 @@ def clean_validation_text(text: str) -> str:
     qpos = text.find("?")
     if qpos != -1:
         text = text[:qpos + 1].strip()
+
+    sent = re.split(r'(?<=[.!?])\s+', text)
+    sent = [s.strip() for s in sent if s.strip()]
+    if len(sent) > 3:
+        text = " ".join(sent[:3]).strip()
     if text and text[-1] not in '.!?':
         text += '.'
 

@@ -35,11 +35,14 @@ def parse_task2_prediction(text: str, categories: list[str] | None = None) -> st
         if re.search(rf"\b{re.escape(cat)}\b", raw, flags=re.IGNORECASE):
             return cat
 
-    # numeric fallback for compressed-model behavior
-    # 1 -> Yes, 2 -> No
-    m = re.search(r"\b([12])\b", raw)
+    # numeric fallback for quantized/compressed behavior
+    # canonical order: 1->Yes, 2->No, 3->Maybe, 4->Question, 5->Stop
+    m = re.search(r"\b([1-5])\b", raw)
     if m:
-        return "Yes" if m.group(1) == "1" else "No"
+        idx = int(m.group(1)) - 1
+        canonical = [c for c in ["Yes", "No", "Maybe", "Question", "Stop"] if c in cats]
+        if 0 <= idx < len(canonical):
+            return canonical[idx]
 
     return "Yes"
 

@@ -43,7 +43,24 @@ class CaiTIRuntime:
         self.model.eval()
         self._active_adapter = adapter_subdir
 
+    def generate_plain(self, prompt: str, max_new_tokens: int | None = None) -> str:
+        """Deterministic generation for classification/reasoner prompts."""
+        inputs = self.tokenizer(prompt, return_tensors="pt", truncation=True, max_length=2048, add_special_tokens=False)
+        inputs = {k: v.to(self.model.device) for k, v in inputs.items()}
+        out_len = max_new_tokens if max_new_tokens is not None else self.cfg.max_new_tokens
+        with torch.inference_mode():
+            output = self.model.generate(
+                **inputs,
+                max_new_tokens=out_len,
+                do_sample=False,
+                pad_token_id=self.tokenizer.pad_token_id,
+                eos_token_id=self.tokenizer.eos_token_id,
+            )
+        new_tokens = output[0, inputs["input_ids"].shape[1] :]
+        return self.tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
+
     def generate(self, system_prompt: str, user_prompt: str, deterministic: bool = True) -> str:
+        """Chat-template generation for generative RV modules."""
         messages = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},

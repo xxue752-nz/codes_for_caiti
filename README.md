@@ -4,8 +4,8 @@ Clean reference code for CaiTI task integration and deployment.
 
 This repository now contains both:
 
-- compact deployment-oriented utilities
 - full prompt snapshots from the adjusted production code
+- the prompt/parse/runtime path that produced the current best stable results
 
 It focuses on:
 
@@ -38,18 +38,26 @@ Default adapter routing:
 - Task 4 CBT stage 2 (`task4_stage2`) -> `adapters/task4_cbt_stage2`
 - Task 4 CBT stage 3 (`task4_stage3`) -> `adapters/task4_cbt_stage3`
 
-## Repository layout
+## Folder split (production-success paths)
 
-- `src/prompts.py`: compact prompts for quick onboarding
+- `classification_multiadapter/`
+  - Multi-adapter classification/reasoner path that matched successful evaluation
+  - Uses plain-prompt deterministic inference
+- `generative_complex/`
+  - Complex prompt generation path for RV Guide/Validation
+  - Uses strict post-cleaning and <=3 sentence output cap
+
+## Shared source modules
+
 - `src/prompts_full_response_analyzer.py`: full prompt snapshot from `LLM_therapist/src/response_analyzer.py`
 - `src/prompts_full_reflection_validation.py`: full prompt snapshot from `LLM_therapist/src/reflection_validation.py`
 - `src/prompts_full_cbt.py`: full prompt snapshot from `LLM_therapist/src/CBT.py` (prompt constants)
-- `src/parsers.py`: robust parsing and text cleaning utilities
-- `src/generative_rv_full.py`: full RV generative prompt/cleaning logic from `generate_rv_guide.py` + `generate_rv_validation.py`
+- `src/parsers.py`: robust parsing (includes Task2 numeric fallback 1..5) and text cleaning utilities
+- `src/generative_rv_full.py`: full RV generative prompt/cleaning logic (includes <=3 sentence cap)
 - `src/router.py`: task-to-adapter routing map
-- `src/local_runtime.py`: minimal local PEFT hot-swap runtime
-- `examples/demo_rv.py`: RV reasoner/guide/validation usage example
-- `examples/demo_rv_generation.py`: full RV generation prompt and cleaning demo
+- `src/local_runtime.py`: minimal local PEFT hot-swap runtime (`generate_plain` + chat-template `generate`)
+- `classification_multiadapter/run_demo.py`: RV reasoner -> branch demo using successful path
+- `generative_complex/run_demo.py`: complex prompt + cleaner demo
 
 ## Install
 
@@ -62,12 +70,19 @@ pip install torch transformers peft accelerate bitsandbytes
 ```bash
 export HF_REPO_ID=xxue752/caiti_best_model
 export BASE_MODEL=meta-llama/Llama-3.2-3B-Instruct
-python examples/demo_rv.py
+python classification_multiadapter/run_demo.py
+```
+
+Or run by folder:
+
+```bash
+python classification_multiadapter/run_demo.py
+python generative_complex/run_demo.py
 ```
 
 ## Notes
 
-- For classification tasks, use deterministic decoding (`do_sample=False`).
-- For RV generation tasks, strict output cleaning is recommended.
-- Task2 parser includes numeric fallback (`1 -> Yes`, `2 -> No`) for compressed model compatibility.
+- For classification/reasoner tasks, use deterministic plain-prompt decoding (`do_sample=False`).
+- For RV generation tasks, use the full prompts plus strict cleaning and keep outputs concise (<=3 sentences).
+- Task2 parser includes numeric fallback (`1..5 -> Yes/No/Maybe/Question/Stop`) for compressed model compatibility.
 - Full prompts are intentionally verbose and mirror adjusted deployment versions for traceability.
